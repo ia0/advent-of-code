@@ -1,5 +1,3 @@
-#![feature(int_roundings)]
-
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};
 use std::io::{BufRead, BufReader, Lines, Read, Write};

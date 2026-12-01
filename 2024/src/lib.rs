@@ -1,5 +1,3 @@
-#![feature(step_trait)]
-
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::io::Write;

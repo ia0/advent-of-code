@@ -1,4 +1,4 @@
-#![feature(try_blocks)]
+#![feature(try_blocks_heterogeneous)]
 
 use std::cmp::Ordering;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -8,7 +8,7 @@ use anyhow::Result;
 fn solve(input: impl Read, mut output: impl Write) -> Result<()> {
     let mut list = BufReader::new(input)
         .lines()
-        .map(|x| try { (x?.parse::<i64>()?, false) })
+        .map(|x| try bikeshed Result<_> { (x?.parse::<i64>()?, false) })
         .collect::<Result<Vec<_>>>()?;
     let n = list.len() as i64;
     let mut i = 0;

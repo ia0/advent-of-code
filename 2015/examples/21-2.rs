@@ -1,5 +1,3 @@
-#![feature(int_roundings)]
-
 use std::io::{BufRead, BufReader, Lines, Read, Write};
 
 use anyhow::Result;

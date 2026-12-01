@@ -15,7 +15,7 @@ fn solve(mut input: impl Read, mut output: impl Write) -> Result<()> {
     }
     state.truncate(LIMIT);
     while state.len() & 1 == 0 {
-        state = state.chunks_exact(2).map(|x| b'0' + (x[0] == x[1]) as u8).collect();
+        state = state.as_chunks::<2>().0.iter().map(|x| b'0' + (x[0] == x[1]) as u8).collect();
     }
     writeln!(output, "{}", std::str::from_utf8(&state)?)?;
     Ok(())
