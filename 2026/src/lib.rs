@@ -326,6 +326,14 @@ impl std::ops::RemAssign<Coord> for Coord {
     }
 }
 
+impl std::ops::Div<i64> for Coord {
+    type Output = Coord;
+
+    fn div(self, rhs: i64) -> Coord {
+        Coord { x: self.x / rhs, y: self.y / rhs }
+    }
+}
+
 impl std::ops::Neg for Coord {
     type Output = Coord;
 
