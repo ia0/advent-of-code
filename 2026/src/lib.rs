@@ -354,7 +354,7 @@ pub fn topn<T: Ord>(n: usize, iter: impl Iterator<Item = T>) -> impl Iterator<It
     best.into_iter().map(|x| x.0)
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct Intervals(Vec<Range<i64>>);
 
 impl Deref for Intervals {
@@ -365,23 +365,46 @@ impl Deref for Intervals {
     }
 }
 
+impl Extend<Range<i64>> for Intervals {
+    fn extend<T: IntoIterator<Item = Range<i64>>>(&mut self, iter: T) {
+        self.0.extend(iter.into_iter().filter(|x| !x.is_empty()));
+        self.0.sort_unstable_by_key(|x| x.start);
+        self.merge();
+    }
+}
+
+impl FromIterator<Range<i64>> for Intervals {
+    fn from_iter<T: IntoIterator<Item = Range<i64>>>(iter: T) -> Self {
+        let mut res = Intervals::default();
+        res.extend(iter);
+        res
+    }
+}
+
 impl Intervals {
     pub fn insert(&mut self, range: Range<i64>) {
-        let pos = self.0.iter().position(|x| range.start <= x.start).unwrap_or(self.0.len());
+        if range.is_empty() {
+            return;
+        }
+        let pos = self.0.partition_point(|x| x.start < range.start);
         self.0.insert(pos, range);
         self.merge();
     }
 
     fn merge(&mut self) {
-        let mut i = 1;
-        while i < self.0.len() {
-            if self.0[i].start <= self.0[i - 1].end {
-                self.0[i - 1].end = std::cmp::max(self.0[i - 1].end, self.0[i].end);
-                self.0.remove(i);
+        if self.0.len() <= 1 {
+            return;
+        }
+        let mut write = 0;
+        for read in 1 .. self.0.len() {
+            if self.0[read].start <= self.0[write].end {
+                self.0[write].end = std::cmp::max(self.0[write].end, self.0[read].end);
             } else {
-                i += 1;
+                write += 1;
+                self.0[write] = self.0[read].clone();
             }
         }
+        self.0.truncate(write + 1);
     }
 
     pub fn intersect(&mut self, range: Range<i64>) {
@@ -405,7 +428,7 @@ impl Intervals {
     }
 }
 
-#[allow(clippy::single_range_in_vec_init)]
+#[allow(clippy::single_range_in_vec_init, clippy::reversed_empty_ranges)]
 #[test]
 fn intervals_insert() {
     #[track_caller]
@@ -415,9 +438,13 @@ fn intervals_insert() {
             i.insert(x.clone());
         }
         assert_eq!(&i.0, r);
+        let j: Intervals = xs.iter().cloned().collect();
+        assert_eq!(&j.0, r);
     }
     test(&[], &[]);
+    test(&[5 .. 5, 10 .. 5], &[]);
     test(&[0 .. 10], &[0 .. 10]);
+    test(&[5 .. 5, 10 .. 5, 0 .. 10, 20 .. 15], &[0 .. 10]);
     test(&[0 .. 10, 20 .. 30], &[0 .. 10, 20 .. 30]);
     test(&[20 .. 30, 0 .. 10], &[0 .. 10, 20 .. 30]);
     test(&[0 .. 10, 20 .. 30, 5 .. 15], &[0 .. 15, 20 .. 30]);
